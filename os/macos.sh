@@ -2,27 +2,34 @@
 
 print_header "setting up macOS"
 
-brew tap homebrew/cask-fonts
+# Nerd Fonts live in the main homebrew/cask repo now (homebrew/cask-fonts is deprecated)
 brew install --cask font-hack-nerd-font
 
-# For sketchybar
-brew tap FelixKratz/formulae
-brew install --cask sf-symbols
-
-brew install asdf
-brew install bat
-brew install curlie
-brew install fff
-brew install fzf
-brew install git-delta
-brew install lsd
-brew install neovim
-brew install sketchybar
+brew install \
+  asdf \
+  bat \
+  curlie \
+  fzf \
+  git-delta \
+  lsd \
+  neovim \
+  zsh-autosuggestions \
+  zsh-syntax-highlighting
 # brew install --HEAD universal-ctags/universal-ctags/universal-ctags
-brew install zsh-autosuggestions
-brew install zsh-syntax-highlighting
 
 # Symlinks
 
 ## config
-symlink_to_home ~/Stuff/dotfiles/.config
+# Link each app's folder into ~/.config individually: ~/.config often already
+# exists (apps create it), and linking the whole directory would nest inside it.
+mkdir -p "$HOME/.config"
+for dir in ~/Stuff/dotfiles/.config/*/; do
+  name=$(basename "$dir")
+  target="$HOME/.config/$name"
+  if [[ -e $target && ! -L $target ]]; then
+    echo "Skipping .config/$name (already exists; move it aside to link it)"
+  else
+    echo "Linking .config/$name"
+    ln -sfn "${dir%/}" "$target"
+  fi
+done

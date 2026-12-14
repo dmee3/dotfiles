@@ -3,9 +3,12 @@
 # .zprofile is the user-specific initialization file for zsh, and is read
 # by both login and interactive shells, unlike .zshrc.
 
-# Brew
-# Note - this path works for Monterey, not sure if it will work for older MacOS versions
-eval "$(/opt/homebrew/bin/brew shellenv)"
+# Brew (Apple Silicon installs to /opt/homebrew, Intel to /usr/local)
+if [[ -x /opt/homebrew/bin/brew ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [[ -x /usr/local/bin/brew ]]; then
+  eval "$(/usr/local/bin/brew shellenv)"
+fi
 
 source ~/Stuff/dotfiles/shell/common.sh
 source ~/Stuff/dotfiles/shell/zsh/functions.zsh
@@ -30,5 +33,5 @@ source `brew --prefix`/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 bindkey "^[[A" history-beginning-search-backward
 bindkey "^[[B" history-beginning-search-forward
 
-# ASDF config
-. $(brew --prefix asdf)/libexec/asdf.sh
+# ASDF config (asdf 0.16+ is a single binary; it only needs its shims on PATH)
+export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
